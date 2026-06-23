@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundryPro - Sistem Informasi Laundry Real-Time</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d6e7a">
+</head>
+<body>
+
+  <!-- SIMULATOR CONTAINER -->
+  <div class="simulator-container">
+    
+    <!-- LEFT PANEL: SIMULATION CONTROLS -->
+    <aside class="control-panel">
+      <div class="panel-header">
+        <div class="logo-area">
+          <svg class="hanger-icon" viewBox="0 0 24 24" width="28" height="28" fill="#0d6e7a">
+            <path d="M12 2a3 3 0 0 1 3 3c0 .82-.33 1.57-.87 2.13L19 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2l4.87-4.87A3 3 0 0 1 9 5a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1c0 .28.11.53.3.71l.7.7.7-.7c.19-.18.3-.43.3-.71a1 1 0 0 0-1-1zm7 10H5v4h14v-4z" />
+          </svg>
+          <h2>LaundryPro <span>Simulator</span></h2>
+        </div>
+        <p class="panel-subtitle">Gunakan panel ini untuk menguji interaksi antar aktor (Pelanggan, Pegawai, Admin) secara real-time.</p>
+      </div>
+
+      <!-- Quick Switcher -->
+      <section class="control-section">
+        <h3>Pilih Peran Aktif (Aktor)</h3>
+        <div class="role-switcher">
+          <button id="btn-role-customer" class="role-btn active" onclick="switchRole('customer')">
+            <span class="icon">👤</span>
+            <div class="btn-text">
+              <strong>Pelanggan</strong>
+              <span>Lihat Status & Bayar</span>
+            </div>
+          </button>
+          
+          <button id="btn-role-employee" class="role-btn" onclick="switchRole('employee')">
+            <span class="icon">👔</span>
+            <div class="btn-text">
+              <strong>Pegawai</strong>
+              <span>Input & Update Status</span>
+            </div>
+          </button>
+          
+          <button id="btn-role-admin" class="role-btn" onclick="switchRole('admin')">
+            <span class="icon">🔑</span>
+            <div class="btn-text">
+              <strong>Admin</strong>
+              <span>Analisis & Laporan</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Active State & Quick Simulation Actions -->
+      <section class="control-section">
+        <h3>Aksi Simulasi Cepat</h3>
+        <div class="quick-actions">
+          <button class="action-btn" onclick="simTriggerStatusChange()">
+            ⚡ Ubah Status Cucian Aktif (Simulasi Pegawai)
+          </button>
+          <button class="action-btn" onclick="simTriggerNewOrder()">
+            🧺 Tambahkan Pesanan Baru via Pegawai
+          </button>
+          <button class="action-btn" onclick="simTriggerPaymentRequest()">
+            💳 Simulasikan Transfer Pembayaran Pelanggan
+          </button>
+          <button class="action-btn reset-btn" onclick="resetDatabase()">
+            ♻️ Reset Database ke Data Awal
+          </button>
+        </div>
+      </section>
+
+      <!-- Simulator Log / Live Feed -->
+      <section class="control-section feed-section">
+        <h3>Aktivitas Sistem Terbaru</h3>
+        <div id="sim-logs" class="sim-logs">
+          <!-- Log messages go here -->
+          <div class="log-item system">Sistem diinisialisasi dengan data default.</div>
+        </div>
+      </section>
+
+      <footer class="panel-footer">
+        <p>Sistem Manajemen Laundry Real-Time &copy; 2026</p>
+      </footer>
+    </aside>
+
+    <!-- RIGHT AREA: EMULATOR FRAME -->
+    <main class="emulator-area">
+      <div class="phone-frame">
+        <!-- Physical elements -->
+        <div class="phone-notch"></div>
+        <div class="phone-volume-buttons"></div>
+        <div class="phone-power-button"></div>
+        
+        <!-- Screen Content Container -->
+        <div class="phone-screen">
+          
+          <!-- Screen Status Bar -->
+          <div class="status-bar">
+            <span class="status-time" id="status-time">21:50</span>
+            <div class="status-icons">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.79-1.79C9.09 19.64 10.51 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9zm0 15c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6z"/>
+              </svg>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+              </svg>
+              <span class="battery-icon">🔋 100%</span>
+            </div>
+          </div>
+
+          <!-- Toast Notification Area (Inside App) -->
+          <div id="notification-container" class="notification-container"></div>
+
+          <!-- ========================================== -->
+          <!-- SCREENS CONTAINER (SPA) -->
+          <!-- ========================================== -->
+          <div class="screens-wrapper" id="screens-wrapper">
+            
+            <!-- 1. SPLASH SCREEN -->
+            <div id="screen-splash" class="screen active">
+              <div class="splash-content">
+                <div class="splash-logo-circle">
+                  <svg class="splash-hanger" viewBox="0 0 24 24" width="60" height="60">
+                    <path d="M12 2a3 3 0 0 1 3 3c0 .82-.33 1.57-.87 2.13L19 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2l4.87-4.87A3 3 0 0 1 9 5a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1c0 .28.11.53.3.71l.7.7.7-.7c.19-.18.3-.43.3-.71a1 1 0 0 0-1-1z" fill="white"/>
+                  </svg>
+                </div>
+                <h1>LaundryPro</h1>
+                <div class="spinner"></div>
+              </div>
+            </div>
+
+            <!-- 2. WELCOME / LANDING SCREEN -->
+            <div id="screen-welcome" class="screen">
+              <div class="welcome-wave-header">
+                <svg viewBox="0 0 1440 320" class="wave-svg">
+                  <path fill="#0d6e7a" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,181.3C384,203,480,213,576,197.3C672,181,768,139,864,128C960,117,1056,139,1152,149.3C1248,160,1344,160,1392,160L1440,160L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"></path>
+                </svg>
+                <div class="welcome-logo-container">
+                  <svg class="welcome-hanger" viewBox="0 0 24 24" width="40" height="40">
+                    <path d="M12 2a3 3 0 0 1 3 3c0 .82-.33 1.57-.87 2.13L19 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2l4.87-4.87A3 3 0 0 1 9 5a3 3 0 0 1 3-3z" fill="#0d6e7a"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="welcome-body">
+                <h2>Selamat Datang di <span>LaundryPro</span></h2>
+                <p>Kelola laundrymu dengan Mudah, Cepat, dan Rapi.</p>
+                <div class="welcome-ill-container">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="160" height="120">
+                    <rect width="200" height="150" fill="#e0f2f1" rx="15"/>
+                    <circle cx="60" cy="85" r="25" fill="#0d6e7a"/>
+                    <circle cx="60" cy="85" r="18" fill="white"/>
+                    <circle cx="60" cy="85" r="8" fill="#e0f2f1"/>
+                    <rect x="110" y="45" width="50" height="8" rx="4" fill="#0d6e7a"/>
+                    <rect x="110" y="65" width="40" height="8" rx="4" fill="#0d6e7a"/>
+                    <rect x="110" y="85" width="45" height="8" rx="4" fill="#0d6e7a"/>
+                    <circle cx="155" cy="115" r="6" fill="#0d6e7a"/>
+                    <circle cx="170" cy="115" r="6" fill="#0d6e7a"/>
+                  </svg>
+                </div>
+                <div class="welcome-buttons">
+                  <button class="btn btn-primary" onclick="showScreen('screen-login')">Login</button>
+                  <button class="btn btn-secondary" onclick="showScreen('screen-register')">Buat Akun</button>
+                  <button class="btn-link" onclick="bypassToAdmin()">Masuk Sebagai Admin/Pegawai</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. LOGIN SCREEN -->
+            <div id="screen-login" class="screen">
+              <div class="back-nav" onclick="showScreen('screen-welcome')">
+                <span>&larr;</span> Kembali
+              </div>
+              <div class="auth-header">
+                <div class="auth-logo">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="#0d6e7a">
+                    <path d="M12 2a3 3 0 0 1 3 3c0 .82-.33 1.57-.87 2.13L19 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2l4.87-4.87A3 3 0 0 1 9 5a3 3 0 0 1 3-3z"/>
+                  </svg>
+                </div>
+                <h2>Halo, selamat datang kembali!</h2>
+              </div>
+              <div class="auth-body">
+                <form id="form-login" onsubmit="handleLogin(event)">
+                  <div class="form-group">
+                    <label for="login-username">Nama Pengguna</label>
+                    <input type="text" id="login-username" placeholder="Masukkan nama pengguna" required value="Zaidan">
+                  </div>
+                  <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Masukkan password" required value="12345">
+                  </div>
+                  <button type="submit" class="btn btn-primary">Login</button>
+                </form>
+                <div class="auth-footer-text">
+                  Belum punya akun? <span class="accent-link" onclick="showScreen('screen-register')">Daftar sekarang</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. REGISTER SCREEN -->
+            <div id="screen-register" class="screen">
+              <div class="back-nav" onclick="showScreen('screen-welcome')">
+                <span>&larr;</span> Kembali
+              </div>
+              <div class="auth-header">
+                <div class="auth-logo">
+                  <svg viewBox="0 0 24 24" width="30" height="30" fill="#0d6e7a">
+                    <path d="M12 2a3 3 0 0 1 3 3c0 .82-.33 1.57-.87 2.13L19 12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2l4.87-4.87A3 3 0 0 1 9 5a3 3 0 0 1 3-3z"/>
+                  </svg>
+                </div>
+                <h2>Buat Akun anda!</h2>
+              </div>
+              <div class="auth-body">
+                <form id="form-register" onsubmit="handleRegister(event)">
+                  <div class="form-group">
+                    <label for="reg-name">Masukkan Nama Anda</label>
+                    <input type="text" id="reg-name" placeholder="Nama Lengkap" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-email">Email</label>
+                    <input type="email" id="reg-email" placeholder="Alamat Email" required>
+                  </div>
+                  <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="Buat Password" required>
+                  </div>
+                  <button type="submit" class="btn btn-primary">Daftar</button>
+                </form>
+                <div class="auth-footer-text">
+                  Sudah punya akun? <span class="accent-link" onclick="showScreen('screen-login')">Login</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- ACTOR: PELANGGAN (CUSTOMER) SCREEN GROUP -->
+            <!-- ========================================== -->
+            
+            <!-- A. CUSTOMER HOME -->
+            <div id="screen-customer-home" class="screen actor-screen role-customer">
+              <div class="wave-header">
+                <div class="header-user-info">
+                  <span class="welcome-text">Hi, <strong id="cust-name-display">Zaidan</strong>!</span>
+                  <span class="sub-text">Cucian kamu aman bersama kami.</span>
+                </div>
+                <div class="header-notification-bell" onclick="showCustNotifications()">
+                  🔔 <span id="cust-notif-dot" class="notif-dot hidden"></span>
+                </div>
+              </div>
+              <div class="app-body">
+                <!-- Services Grid -->
+                <div class="section-title">Mau cuci apa hari ini?</div>
+                <div class="service-grid">
+                  <div class="service-item" onclick="custQuickOrder('Kiloan')">
+                    <div class="service-icon text-teal">👕</div>
+                    <span class="service-label">Kiloan</span>
+                  </div>
+                  <div class="service-item" onclick="custQuickOrder('Satuan')">
+                    <div class="service-icon text-indigo">👗</div>
+                    <span class="service-label">Satuan</span>
+                  </div>
+                  <div class="service-item" onclick="custQuickOrder('Ekspres')">
+                    <div class="service-icon text-orange">⚡</div>
+                    <span class="service-label">Ekspres</span>
+                  </div>
+                  <div class="service-item" onclick="custQuickOrder('Karpet')">
+                    <div class="service-icon text-red">🧶</div>
+                    <span class="service-label">Karpet</span>
+                  </div>
+                  <div class="service-item" onclick="custQuickOrder('Setrika')">
+                    <div class="service-icon text-purple">💨</div>
+                    <span class="service-label">Setrika</span>
+                  </div>
+                </div>
+
+                <!-- Notifications Banner -->
+                <div class="notif-banner" id="cust-home-notif">
+                  <div class="banner-icon">📢</div>
+                  <div class="banner-text">
+                    <strong>Status Terbaru</strong>
+                    <span id="cust-home-notif-msg">Cucian siap diambil! TR4004 (4 kg, reguler)</span>
+                  </div>
+                </div>
+
+                <!-- Active Order -->
+                <div class="section-title-row">
+                  <span>Cucian Berjalan</span>
+                  <span class="accent-link-sm" onclick="navToCustomerTab('status')">Lihat Semua</span>
+                </div>
+                <div id="cust-active-orders" class="active-orders-list">
+                  <!-- Active orders loaded via JS -->
+                </div>
+              </div>
+
+              <!-- Customer Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab active" onclick="navToCustomerTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToCustomerTab('status', event)">
+                  <span class="nav-icon">📊</span>
+                  <span class="nav-label">Status</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- B. CUSTOMER STATUS LIST -->
+            <div id="screen-customer-status-list" class="screen actor-screen role-customer">
+              <div class="wave-header mini-header">
+                <h2>Status Cucian</h2>
+              </div>
+              <div class="app-body">
+                <div id="cust-status-list" class="status-list-container">
+                  <!-- Loaded dynamically -->
+                </div>
+              </div>
+              
+              <!-- Customer Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab" onclick="navToCustomerTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab active" onclick="navToCustomerTab('status', event)">
+                  <span class="nav-icon">📊</span>
+                  <span class="nav-label">Status</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- C. CUSTOMER STATUS DETAIL -->
+            <div id="screen-customer-status-detail" class="screen actor-screen role-customer">
+              <div class="back-nav" onclick="navToCustomerTab('status')">
+                <span>&larr;</span> Kembali ke Daftar
+              </div>
+              <div class="wave-header mini-header">
+                <h2>Detail Pesanan <span id="cust-detail-tr-id">#TR4001</span></h2>
+              </div>
+              <div class="app-body detail-body">
+                
+                <div class="receipt-card">
+                  <div class="receipt-row">
+                    <span>Layanan</span>
+                    <strong id="cust-detail-service">Kiloan - Reguler</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Berat</span>
+                    <strong id="cust-detail-weight">5.0 Kg</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Cucian</span>
+                    <strong id="cust-detail-laundry-type">Cuci + Setrika</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Tanggal Masuk</span>
+                    <span id="cust-detail-date-in">Sabtu, 20 Juni 2026</span>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Status Bayar</span>
+                    <span id="cust-detail-payment-status" class="badge">Belum Bayar</span>
+                  </div>
+                  <hr class="receipt-divider">
+                  <div class="receipt-row total-row">
+                    <span>Total Tagihan</span>
+                    <span class="price-val" id="cust-detail-total">Rp 35.000</span>
+                  </div>
+                </div>
+
+                <!-- Vertical Progress Tracker -->
+                <div class="tracker-section">
+                  <h3>Perkembangan Cucian</h3>
+                  <div class="timeline">
+                    <div class="timeline-item" id="step-cust-masuk">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Masuk</h4>
+                        <p id="time-cust-masuk">20/06/2026 - 09:00</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-cust-dicuci">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Dicuci</h4>
+                        <p id="time-cust-dicuci">Menunggu...</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-cust-disetrika">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Disetrika</h4>
+                        <p id="time-cust-disetrika">Menunggu...</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-cust-selesai">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Selesai</h4>
+                        <p id="time-cust-selesai">Menunggu...</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="cust-payment-action-area" class="payment-action-area">
+                  <!-- Payment action loaded here -->
+                  <button class="btn btn-primary" onclick="custPayOrder()">Proses Pembayaran</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- D. CUSTOMER CHOOSE PAYMENT -->
+            <div id="screen-customer-payment" class="screen actor-screen role-customer">
+              <div class="back-nav" onclick="backFromPayment()">
+                <span>&larr;</span> Kembali ke Detail
+              </div>
+              <div class="wave-header mini-header">
+                <h2>Metode Pembayaran</h2>
+              </div>
+              <div class="app-body">
+                <div class="amount-card">
+                  <span>Total Tagihan Anda:</span>
+                  <h3 id="cust-pay-amount">Rp 35.000</h3>
+                </div>
+                
+                <h3 class="input-section-title">Pilih Metode</h3>
+                <div class="payment-methods-list">
+                  <label class="payment-method-item">
+                    <input type="radio" name="payment-method" value="Bank Transfer" checked>
+                    <span class="pm-icon">🏦</span>
+                    <div class="pm-desc">
+                      <strong>Bank Transfer</strong>
+                      <span>Kirim ke rekening Bank Mandiri</span>
+                    </div>
+                  </label>
+                  <label class="payment-method-item">
+                    <input type="radio" name="payment-method" value="QRIS">
+                    <span class="pm-icon">📱</span>
+                    <div class="pm-desc">
+                      <strong>QRIS / E-wallet</strong>
+                      <span>OVO, GoPay, Dana, LinkAja</span>
+                    </div>
+                  </label>
+                  <label class="payment-method-item">
+                    <input type="radio" name="payment-method" value="Cash">
+                    <span class="pm-icon">💵</span>
+                    <div class="pm-desc">
+                      <strong>Tunai di Kasir (COD)</strong>
+                      <span>Bayar saat serah terima pakaian</span>
+                    </div>
+                  </label>
+                </div>
+
+                <button class="btn btn-primary m-t-20" onclick="submitPayment()">Bayar Sekarang</button>
+              </div>
+            </div>
+
+            <!-- E. CUSTOMER PAYMENT WAITING -->
+            <div id="screen-customer-payment-waiting" class="screen actor-screen role-customer">
+              <div class="app-body center-body">
+                <div class="waiting-animation">
+                  <div class="hourglass">⏳</div>
+                </div>
+                <h2>Menunggu Verifikasi</h2>
+                <p id="waiting-instruction">Silakan upload bukti transfer atau tunjukkan halaman ini ke kasir jika Anda memilih bayar tunai.</p>
+                
+                <div class="payment-details-box" id="waiting-details-box">
+                  <!-- details -->
+                </div>
+                
+                <button class="btn btn-secondary m-t-20" onclick="navToCustomerTab('status')">Kembali ke Status Cucian</button>
+              </div>
+            </div>
+
+            <!-- F. CUSTOMER PAYMENT SUCCESS -->
+            <div id="screen-customer-payment-success" class="screen actor-screen role-customer">
+              <div class="app-body center-body">
+                <div class="success-checkmark">
+                  <div class="check-icon">✓</div>
+                </div>
+                <h2>Pembayaran Berhasil!</h2>
+                <p>Yay! Pembayaran untuk pesanan Anda telah terverifikasi oleh petugas kami.</p>
+                <button class="btn btn-primary m-t-20" onclick="navToCustomerTab('home')">Kembali ke Beranda</button>
+              </div>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- ACTOR: PEGAWAI (EMPLOYEE) SCREEN GROUP -->
+            <!-- ========================================== -->
+            
+            <!-- A. EMPLOYEE HOME -->
+            <div id="screen-employee-home" class="screen actor-screen role-employee">
+              <div class="wave-header">
+                <div class="header-user-info">
+                  <span class="welcome-text">Hi, <strong>Erlin</strong>!</span>
+                  <span class="sub-text" id="emp-queue-count">Ada 2 Antrean laundry hari ini.</span>
+                </div>
+              </div>
+              <div class="app-body">
+                
+                <!-- Quick stats -->
+                <div class="section-title">Laundry Perlu Diproses</div>
+                <div id="emp-pending-process" class="horizontal-card-scroll">
+                  <!-- Loaded via JS -->
+                </div>
+
+                <div class="section-title-row">
+                  <span>Transaksi Terkini</span>
+                  <span class="accent-link-sm" onclick="navToEmployeeTab('transactions')">Lihat Semua</span>
+                </div>
+                <div id="emp-recent-transactions" class="active-orders-list">
+                  <!-- Loaded via JS -->
+                </div>
+              </div>
+
+              <!-- Employee Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab active" onclick="navToEmployeeTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('verify', event)">
+                  <span class="nav-icon">🛡️</span>
+                  <span class="nav-label">Verifikasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('register', event)">
+                  <span class="nav-icon">➕</span>
+                  <span class="nav-label">Registrasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('transactions', event)">
+                  <span class="nav-icon">📁</span>
+                  <span class="nav-label">Transaksi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- B. EMPLOYEE VERIFICATION LIST -->
+            <div id="screen-employee-verification" class="screen actor-screen role-employee">
+              <div class="wave-header mini-header">
+                <h2>Verifikasi Pembayaran</h2>
+              </div>
+              <div class="app-body">
+                <div class="verif-tabs">
+                  <div class="v-tab active" onclick="filterVerif('pending')">Menunggu Verifikasi</div>
+                  <div class="v-tab" onclick="filterVerif('all')">Riwayat</div>
+                </div>
+                <div id="emp-verif-list" class="verif-list-container">
+                  <!-- Loaded via JS -->
+                </div>
+              </div>
+
+              <!-- Employee Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab active" onclick="navToEmployeeTab('verify', event)">
+                  <span class="nav-icon">🛡️</span>
+                  <span class="nav-label">Verifikasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('register', event)">
+                  <span class="nav-icon">➕</span>
+                  <span class="nav-label">Registrasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('transactions', event)">
+                  <span class="nav-icon">📁</span>
+                  <span class="nav-label">Transaksi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- C. EMPLOYEE REGISTRASI PELANGGAN -->
+            <div id="screen-employee-register-customer" class="screen actor-screen role-employee">
+              <div class="wave-header mini-header">
+                <h2>Registrasi Pelanggan</h2>
+              </div>
+              <div class="app-body">
+                <form id="form-register-laundry" onsubmit="handleEmployeeRegisterLaundry(event)">
+                  <div class="input-card">
+                    <h4>Data Pelanggan</h4>
+                    <div class="form-group">
+                      <label for="emp-reg-cust-name">Nama Pelanggan</label>
+                      <input type="text" id="emp-reg-cust-name" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="emp-reg-cust-phone">No HP / WhatsApp</label>
+                      <input type="tel" id="emp-reg-cust-phone" placeholder="Contoh: 08123456789" required>
+                    </div>
+                  </div>
+
+                  <div class="input-card m-t-15">
+                    <h4>Detail Pesanan Laundry</h4>
+                    <div class="form-group">
+                      <label for="emp-reg-weight">Berat (Kg)</label>
+                      <input type="number" step="0.1" min="0.1" id="emp-reg-weight" placeholder="Contoh: 4.5" required oninput="calculateRegPrice()">
+                    </div>
+                    <div class="form-group">
+                      <label>Jenis Layanan</label>
+                      <div class="radio-toggle-group">
+                        <label class="radio-toggle-item">
+                          <input type="radio" name="emp-reg-service" value="Reguler" checked onchange="calculateRegPrice()">
+                          <span>Reguler</span>
+                        </label>
+                        <label class="radio-toggle-item">
+                          <input type="radio" name="emp-reg-service" value="Ekspres" onchange="calculateRegPrice()">
+                          <span>Ekspres</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label>Jenis Cucian</label>
+                      <div class="radio-toggle-group-vertical">
+                        <label class="radio-toggle-item-v">
+                          <input type="radio" name="emp-reg-laundry-type" value="Cuci + Setrika" checked onchange="calculateRegPrice()">
+                          <span>👕 Cuci + Setrika</span>
+                        </label>
+                        <label class="radio-toggle-item-v">
+                          <input type="radio" name="emp-reg-laundry-type" value="Cuci Saja" onchange="calculateRegPrice()">
+                          <span>💧 Cuci Saja</span>
+                        </label>
+                        <label class="radio-toggle-item-v">
+                          <input type="radio" name="emp-reg-laundry-type" value="Setrika Saja" onchange="calculateRegPrice()">
+                          <span>💨 Setrika Saja</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="input-card m-t-15">
+                    <div class="price-summary">
+                      <span>Estimasi Tagihan:</span>
+                      <h3 id="emp-reg-price-est">Rp 0</h3>
+                    </div>
+                    <div class="form-group">
+                      <label>Status Pembayaran Awal</label>
+                      <div class="radio-toggle-group">
+                        <label class="radio-toggle-item">
+                          <input type="radio" name="emp-reg-pay-status" value="Lunas">
+                          <span>Lunas</span>
+                        </label>
+                        <label class="radio-toggle-item">
+                          <input type="radio" name="emp-reg-pay-status" value="Belum Bayar" checked>
+                          <span>Belum Bayar</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary m-t-20 m-b-30">Simpan & Cetak Nota</button>
+                </form>
+              </div>
+
+              <!-- Employee Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('verify', event)">
+                  <span class="nav-icon">🛡️</span>
+                  <span class="nav-label">Verifikasi</span>
+                </a>
+                <a href="#" class="nav-tab active" onclick="navToEmployeeTab('register', event)">
+                  <span class="nav-icon">➕</span>
+                  <span class="nav-label">Registrasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('transactions', event)">
+                  <span class="nav-icon">📁</span>
+                  <span class="nav-label">Transaksi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- D. EMPLOYEE TRANSACTIONS MANAGEMENT -->
+            <div id="screen-employee-transactions" class="screen actor-screen role-employee">
+              <div class="wave-header mini-header">
+                <h2>Manajemen Transaksi</h2>
+              </div>
+              <div class="app-body">
+                <!-- Search bar -->
+                <div class="search-container">
+                  <input type="text" id="emp-search-input" placeholder="🔍 Cari nama atau ID Transaksi..." oninput="filterEmployeeTransactions()">
+                </div>
+                <!-- Filter Tabs -->
+                <div class="status-filter-tabs">
+                  <div class="status-tab active" data-status="Semua" onclick="filterTransactionsTab('Semua')">Semua</div>
+                  <div class="status-tab" data-status="Masuk" onclick="filterTransactionsTab('Masuk')">Masuk</div>
+                  <div class="status-tab" data-status="Dicuci" onclick="filterTransactionsTab('Dicuci')">Dicuci</div>
+                  <div class="status-tab" data-status="Disetrika" onclick="filterTransactionsTab('Disetrika')">Disetrika</div>
+                  <div class="status-tab" data-status="Selesai" onclick="filterTransactionsTab('Selesai')">Selesai</div>
+                </div>
+
+                <div id="emp-transaction-list" class="transaction-list-container">
+                  <!-- Loaded via JS -->
+                </div>
+              </div>
+
+              <!-- Employee Bottom Navigation -->
+              <nav class="bottom-nav">
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('home', event)">
+                  <span class="nav-icon">🏠</span>
+                  <span class="nav-label">Beranda</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('verify', event)">
+                  <span class="nav-icon">🛡️</span>
+                  <span class="nav-label">Verifikasi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="navToEmployeeTab('register', event)">
+                  <span class="nav-icon">➕</span>
+                  <span class="nav-label">Registrasi</span>
+                </a>
+                <a href="#" class="nav-tab active" onclick="navToEmployeeTab('transactions', event)">
+                  <span class="nav-icon">📁</span>
+                  <span class="nav-label">Transaksi</span>
+                </a>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+            <!-- E. EMPLOYEE DETAIL & UPDATE -->
+            <div id="screen-employee-detail" class="screen actor-screen role-employee">
+              <div class="back-nav" onclick="navToEmployeeTab('transactions')">
+                <span>&larr;</span> Kembali ke Daftar
+              </div>
+              <div class="wave-header mini-header">
+                <h2>Detail Pesanan <span id="emp-detail-tr-id">#TR4001</span></h2>
+              </div>
+              <div class="app-body detail-body">
+                <div class="receipt-card">
+                  <div class="receipt-row">
+                    <span>Pelanggan</span>
+                    <strong id="emp-detail-name">Zaidan</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>No. Hp</span>
+                    <span id="emp-detail-phone">08123456789</span>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Layanan</span>
+                    <strong id="emp-detail-service">Kiloan - Reguler</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Berat</span>
+                    <strong id="emp-detail-weight">5.0 Kg</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Cucian</span>
+                    <strong id="emp-detail-laundry-type">Cuci + Setrika</strong>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Tanggal Masuk</span>
+                    <span id="emp-detail-date-in">Sabtu, 20 Juni 2026</span>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Tanggal Selesai</span>
+                    <span id="emp-detail-date-out">Senin, 22 Juni 2026</span>
+                  </div>
+                  <div class="receipt-row">
+                    <span>Status Bayar</span>
+                    <span id="emp-detail-payment-status" class="badge">Belum Bayar</span>
+                  </div>
+                  <hr class="receipt-divider">
+                  <div class="receipt-row total-row">
+                    <span>Total Tagihan</span>
+                    <span class="price-val" id="emp-detail-total">Rp 35.000</span>
+                  </div>
+                </div>
+
+                <!-- Vertical Progress Tracker -->
+                <div class="tracker-section">
+                  <h3>Perkembangan Cucian</h3>
+                  <div class="timeline">
+                    <div class="timeline-item" id="step-emp-masuk">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Masuk</h4>
+                        <p id="time-emp-masuk">-</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-emp-dicuci">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Dicuci</h4>
+                        <p id="time-emp-dicuci">-</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-emp-disetrika">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Disetrika</h4>
+                        <p id="time-emp-disetrika">-</p>
+                      </div>
+                    </div>
+                    <div class="timeline-item" id="step-emp-selesai">
+                      <div class="timeline-icon">✓</div>
+                      <div class="timeline-content">
+                        <h4>Selesai</h4>
+                        <p id="time-emp-selesai">-</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Update Status Actions -->
+                <div class="action-card">
+                  <h4>Perbarui Status Cucian</h4>
+                  <div class="status-action-buttons" id="emp-status-actions-area">
+                    <!-- Loaded via JS -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <!-- ========================================== -->
+            <!-- ACTOR: ADMIN SCREEN GROUP -->
+            <!-- ========================================== -->
+            <div id="screen-admin-dashboard" class="screen actor-screen role-admin">
+              <div class="wave-header">
+                <div class="header-user-info">
+                  <span class="welcome-text">Hi, <strong>Admin!</strong></span>
+                  <span class="sub-text">Pantau operasional laundry secara komprehensif.</span>
+                </div>
+              </div>
+
+              <!-- Admin Tabs Header -->
+              <div class="admin-tab-nav">
+                <div class="admin-tab-link active" onclick="switchAdminTab('pengguna')">Pengguna</div>
+                <div class="admin-tab-link" onclick="switchAdminTab('transaksi')">Transaksi</div>
+                <div class="admin-tab-link" onclick="switchAdminTab('keuangan')">Keuangan</div>
+                <div class="admin-tab-link" onclick="switchAdminTab('kinerja')">Kinerja</div>
+              </div>
+
+              <!-- Admin Body Content (Dynamic Tabs) -->
+              <div class="app-body admin-body">
+                
+                <!-- TAB 1: PENGGUNA -->
+                <div id="tab-admin-pengguna" class="admin-tab-content active">
+                  <h3>Data Pengguna</h3>
+                  
+                  <div class="user-category-title">Pelanggan Terdaftar</div>
+                  <div id="admin-customers-list" class="admin-user-list">
+                    <!-- Dynamically populated -->
+                  </div>
+
+                  <div class="user-category-title m-t-20">Pegawai Aktif</div>
+                  <div id="admin-employees-list" class="admin-user-list">
+                    <!-- Dynamically populated -->
+                  </div>
+                </div>
+
+                <!-- TAB 2: TRANSAKSI -->
+                <div id="tab-admin-transaksi" class="admin-tab-content">
+                  <h3>Analisis Transaksi</h3>
+                  
+                  <div class="stats-grid">
+                    <div class="stat-card">
+                      <span class="stat-label">Total Transaksi</span>
+                      <h2 id="admin-stat-total-tr">248</h2>
+                      <span class="stat-trend text-teal">↗ +12% bln ini</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Layanan Ekspres</span>
+                      <h2 id="admin-stat-express-tr">89</h2>
+                      <span class="stat-ratio" id="admin-stat-express-pct">35.8% dari total</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Layanan Reguler</span>
+                      <h2 id="admin-stat-reguler-tr">159</h2>
+                      <span class="stat-ratio" id="admin-stat-reguler-pct">64.2% dari total</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Rata-rata / Hari</span>
+                      <h2 id="admin-stat-daily-avg">8</h2>
+                      <span class="stat-trend text-teal">Stabil</span>
+                    </div>
+                  </div>
+
+                  <div class="admin-chart-card m-t-20">
+                    <h4>Referensi Kategori Cucian</h4>
+                    <div class="custom-bar-chart" id="admin-chart-laundry-types">
+                      <!-- Custom CSS Bar graph populated via JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 3: KEUANGAN -->
+                <div id="tab-admin-keuangan" class="admin-tab-content">
+                  <h3>Laporan Keuangan</h3>
+
+                  <div class="stats-grid">
+                    <div class="stat-card bg-teal-accent">
+                      <span class="stat-label">Pemasukan Bulan Ini</span>
+                      <h2 id="admin-fin-total-income">Rp 8.410.000</h2>
+                      <span class="stat-trend text-teal">↗ +15% bln ini</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Transaksi Lunas</span>
+                      <h2 id="admin-fin-paid-count">231</h2>
+                      <span class="stat-ratio" id="admin-fin-paid-pct">93% sukses</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Belum Bayar</span>
+                      <h2 id="admin-fin-unpaid-count">0</h2>
+                      <span class="stat-trend text-red" id="admin-fin-unpaid-status">Sempurna</span>
+                    </div>
+                    <div class="stat-card">
+                      <span class="stat-label">Rata-rata / Transaksi</span>
+                      <h2 id="admin-fin-avg-price">Rp 34.000</h2>
+                      <span class="stat-trend text-teal">Statis</span>
+                    </div>
+                  </div>
+
+                  <div class="admin-chart-card m-t-20">
+                    <h4>Sebaran Metode Pembayaran</h4>
+                    <div class="payment-methods-progress" id="admin-chart-payment-methods">
+                      <!-- Populated via JS -->
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TAB 4: KINERJA -->
+                <div id="tab-admin-kinerja" class="admin-tab-content">
+                  <h3>Performa Pegawai</h3>
+                  
+                  <div id="admin-kinerja-list" class="employee-performance-container">
+                    <!-- Populated via JS -->
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Admin Bottom Navigation -->
+              <nav class="bottom-nav">
+                <div class="nav-tab active-static-tab">
+                  <span class="nav-icon">🔑</span>
+                  <span class="nav-label">Admin Dashboard</span>
+                </div>
+                <a href="#" class="nav-tab" onclick="logout(event)">
+                  <span class="nav-icon">🚪</span>
+                  <span class="nav-label">Keluar</span>
+                </a>
+              </nav>
+            </div>
+
+          </div><!-- End screens-wrapper -->
+
+          <!-- Home Indicator (iPhone style) -->
+          <div class="phone-home-indicator" onclick="showWelcomeScreenDirect()"></div>
+
+        </div><!-- End phone-screen -->
+      </div><!-- End phone-frame -->
+    </main>
+  </div><!-- End simulator-container -->
+
+  <!-- JavaScript App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
