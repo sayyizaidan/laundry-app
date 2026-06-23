@@ -2041,3 +2041,43 @@ a {
 .m-t-15 { margin-top: 15px; }
 .m-t-20 { margin-top: 20px; }
 .m-b-30 { margin-bottom: 30px; }
+
+/* Responsive adjustments for real mobile screens (e.g. mobile phones) */
+@media (max-width: 768px) {
+  body {
+    overflow: auto;
+  }
+  .simulator-container {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+  .control-panel {
+    display: none !important; /* Hide simulator controls on real phone screen */
+  }
+  .emulator-area {
+    width: 100vw;
+    height: 100vh;
+    padding: 0;
+    background: var(--bg-light);
+  }
+  .phone-frame {
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .phone-notch, .phone-volume-buttons, .phone-power-button, .phone-home-indicator {
+    display: none !important; /* Hide device simulator elements on real mobile screens */
+  }
+  .status-bar {
+    display: none; /* Hide simulator status bar since the device already has its own */
+  }
+  .screens-wrapper {
+    height: 100%;
+  }
+  .screen {
+    padding-bottom: 74px; /* Ensure space for bottom nav */
+  }
+}
