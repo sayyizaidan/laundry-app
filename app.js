@@ -122,6 +122,7 @@ const INITIAL_DATABASE = {
 // Global variables to hold active session & DB
 let db = {};
 let currentUser = null; // Customer
+let currentEmployee = "Erlin"; // Logged in Employee
 let activeRole = "customer"; // customer | employee | admin
 let selectedTransactionId = null; // for details views
 let currentVerifFilter = "pending"; // pending | all
@@ -284,40 +285,59 @@ function showWelcomeScreenDirect() {
 
 function bypassToAdmin() {
   currentUser = null;
-  // Automatically switch to employee role
-  switchRole("employee");
+  // Show login screen
+  showScreen("screen-login");
+  // Pre-fill with admin
+  document.getElementById("login-username").value = "admin";
+  document.getElementById("login-password").value = "";
+  document.getElementById("login-password").placeholder = "Sandi: admin123";
+  document.getElementById("login-password").focus();
 }
 
 // --- AUTHENTICATION ---
 function handleLogin(e) {
   e.preventDefault();
   const username = document.getElementById("login-username").value.trim();
+  const passwordInput = document.getElementById("login-password").value.trim();
   
-  // Simple validation for mock users
-  const customer = db.users.customers.find(c => c.name.toLowerCase() === username.toLowerCase());
-  
-  if (customer) {
-    currentUser = customer;
-    logSim("cust", `Pelanggan '${currentUser.name}' berhasil login.`);
-    showNotification("Selamat Datang!", `Halo ${currentUser.name}, senang melihat Anda kembali.`, "👤");
-    switchRole("customer");
+  if (username.toLowerCase() === "admin") {
+    if (passwordInput === "admin123") {
+      logSim("admin", "Admin login via form login.");
+      showNotification("Login Admin", "Akses administratif diberikan.", "🔑");
+      switchRole("admin");
+    } else {
+      alert("Sandi Admin salah! (Gunakan sandi default: admin123)");
+      logSim("admin", "Gagal login admin: Sandi salah.");
+    }
   } else if (username.toLowerCase() === "erlin" || username.toLowerCase() === "monika") {
-    logSim("emp", `Pegawai '${username}' login via form login.`);
-    showNotification("Login Pegawai", `Pegawai ${username} masuk ke sistem.`, "👔");
-    switchRole("employee");
-  } else if (username.toLowerCase() === "admin") {
-    logSim("admin", "Admin login via form login.");
-    showNotification("Login Admin", "Akses administratif diberikan.", "🔑");
-    switchRole("admin");
+    if (passwordInput === "pegawai123") {
+      currentEmployee = username.charAt(0).toUpperCase() + username.slice(1).toLowerCase();
+      logSim("emp", `Pegawai '${currentEmployee}' login via form login.`);
+      showNotification("Login Pegawai", `Pegawai ${currentEmployee} masuk ke sistem.`, "👔");
+      switchRole("employee");
+    } else {
+      alert(`Sandi Pegawai '${username}' salah! (Gunakan sandi default: pegawai123)`);
+      logSim("emp", `Gagal login pegawai '${username}': Sandi salah.`);
+    }
   } else {
-    // Register as temporary customer if not found
-    const newCust = { name: username, email: `${username.toLowerCase()}@laundry.com`, password: "123", phone: "0812999999" };
-    db.users.customers.push(newCust);
-    saveDatabase();
-    currentUser = newCust;
-    logSim("cust", `Pelanggan baru '${username}' dibuat otomatis.`);
-    showNotification("Akun Dibuat", `Selamat datang pelanggan baru ${username}!`, "✨");
-    switchRole("customer");
+    // Simple validation for mock users (Customers)
+    const customer = db.users.customers.find(c => c.name.toLowerCase() === username.toLowerCase());
+    
+    if (customer) {
+      const validPassword = customer.password || "12345";
+      if (passwordInput === validPassword || passwordInput === "12345") {
+        currentUser = customer;
+        logSim("cust", `Pelanggan '${currentUser.name}' berhasil login.`);
+        showNotification("Selamat Datang!", `Halo ${currentUser.name}, senang melihat Anda kembali.`, "👤");
+        switchRole("customer");
+      } else {
+        alert("Sandi Pelanggan salah! (Gunakan sandi Anda atau default: 12345)");
+        logSim("cust", `Gagal login pelanggan '${username}': Sandi salah.`);
+      }
+    } else {
+      alert("Nama pengguna tidak ditemukan! Silakan daftar akun baru terlebih dahulu.");
+      logSim("system", `Gagal login: nama pengguna '${username}' tidak terdaftar.`);
+    }
   }
 }
 
@@ -325,6 +345,7 @@ function handleRegister(e) {
   e.preventDefault();
   const name = document.getElementById("reg-name").value.trim();
   const email = document.getElementById("reg-email").value.trim();
+  const password = document.getElementById("reg-password").value;
   
   const existing = db.users.customers.find(c => c.name.toLowerCase() === name.toLowerCase());
   if (existing) {
@@ -332,7 +353,7 @@ function handleRegister(e) {
     return;
   }
   
-  const newCust = { name, email, password: "123", phone: "0812-xxxx-xxxx" };
+  const newCust = { name, email, password, phone: "0812-xxxx-xxxx" };
   db.users.customers.push(newCust);
   saveDatabase();
   currentUser = newCust;
@@ -662,6 +683,9 @@ function navToEmployeeTab(tab, event) {
 }
 
 function renderEmployeeHome() {
+  // Update employee name display dynamically
+  document.getElementById("emp-name-display").textContent = currentEmployee;
+  
   // Count active process queues (status: Masuk, Dicuci, Disetrika)
   const activeQueues = db.transactions.filter(t => t.status !== "Selesai");
   document.getElementById("emp-queue-count").textContent = `Ada ${activeQueues.length} Antrean laundry hari ini.`;
